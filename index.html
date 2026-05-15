@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GyneCare">
+<title>GyneCare Pro</title>
+<style>
+:root {
+  --rose: #c8796a; --rose-dark: #a85e51; --rose-light: #fdf0ee;
+  --navy: #1a2744; --navy-mid: #243358; --teal: #3d8b8b; --teal-light: #e8f4f4;
+  --cream: #faf8f5; --white: #ffffff;
+  --gray-100: #f4f2ef; --gray-200: #e8e5e0; --gray-300: #ccc8c2;
+  --gray-400: #999490; --gray-600: #5a5650; --gray-800: #2d2b28;
+  --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: var(--cream); color: var(--gray-800); font-size: 16px; }
+
+/* SPLASH */
+#splash { position: fixed; inset: 0; background: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 40px; }
+.splash-logo { text-align: center; margin-bottom: 50px; }
+.splash-logo h1 { color: white; font-size: 42px; font-weight: 300; letter-spacing: 3px; }
+.splash-logo h1 span { color: var(--rose); }
+.splash-logo p { color: rgba(255,255,255,0.4); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; }
+.splash-btns { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.splash-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white; padding: 20px; border-radius: 16px; display: flex; align-items: center; gap: 16px; font-size: 18px; font-weight: 500; cursor: pointer; -webkit-appearance: none; width: 100%; text-align: left; }
+.splash-btn:active { background: rgba(255,255,255,0.2); }
+.splash-btn .ico { font-size: 32px; }
+.splash-btn .txt { flex: 1; }
+.splash-btn .sub { font-size: 12px; opacity: 0.5; display: block; margin-top: 2px; }
+
+/* APP SHELL */
+#app { display: none; height: 100%; flex-direction: column; }
+#app.show { display: flex; }
+
+/* TOP BAR */
+.topbar { background: var(--navy); color: white; padding: 12px 16px; padding-top: calc(12px + var(--safe-top)); display: flex; align-items: center; gap: 10px; flex-shrink: 0; z-index: 100; }
+.back-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; line-height: 1; }
+.back-btn:active { background: rgba(255,255,255,0.3); }
+.topbar-title { font-size: 17px; font-weight: 600; flex: 1; }
+.topbar-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 7px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.topbar-btn.rose { background: var(--rose); }
+.topbar-btn:active { opacity: 0.7; }
+.mode-tag { background: rgba(200,121,106,0.3); border: 1px solid var(--rose); color: var(--rose); padding: 3px 10px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+
+/* BOTTOM NAV */
+.bottomnav { background: var(--white); border-top: 1px solid var(--gray-200); display: flex; padding-bottom: var(--safe-bottom); flex-shrink: 0; }
+.bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: none; background: none; cursor: pointer; color: var(--gray-400); font-size: 10px; gap: 3px; }
+.bnav-item.active { color: var(--rose); }
+.bnav-item .bico { font-size: 22px; }
+
+/* SCROLL */
+.scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* PAGES */
+.page { display: none; padding: 16px; min-height: 100%; }
+.page.active { display: block; }
+
+/* DASHBOARD */
+.page-title { font-size: 26px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.page-sub { color: var(--gray-400); font-size: 13px; margin-bottom: 20px; }
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--white); border-radius: 14px; padding: 16px; border: 1px solid var(--gray-200); }
+.stat-ico { font-size: 24px; margin-bottom: 6px; }
+.stat-num { font-size: 28px; font-weight: 700; color: var(--navy); }
+.stat-lbl { font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+.section-card { background: var(--white); border-radius: 14px; border: 1px solid var(--gray-200); margin-bottom: 16px; overflow: hidden; }
+.section-card-header { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); }
+.section-card-header h3 { font-size: 16px; font-weight: 600; color: var(--navy); }
+.section-card-body { padding: 14px 16px; }
+
+/* PATIENT LIST */
+.patient-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--gray-100); cursor: pointer; background: white; }
+.patient-item:active { background: var(--rose-light); }
+.patient-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.patient-avatar.gyn { background: var(--teal); }
+.patient-info { flex: 1; min-width: 0; }
+.patient-name { font-size: 15px; font-weight: 600; color: var(--gray-800); }
+.patient-detail { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.patient-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+.badge-ob { background: #e8f5ee; color: #3a7d5e; }
+.badge-gyn { background: #e8f1ff; color: #2d5aa8; }
+.chevron { color: var(--gray-300); font-size: 20px; }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap input { width: 100%; padding: 12px 16px 12px 42px; border: 1.5px solid var(--gray-200); border-radius: 12px; font-size: 16px; background: var(--white); color: var(--gray-800); -webkit-appearance: none; outline: none; }
+.search-wrap input:focus { border-color: var(--rose); }
+.search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--gray-400); }
+
+/* FORMS */
+.form-card { background: var(--white); border-radius: 14px; border: 1px solid var(--gray-200); margin-bottom: 16px; overflow: hidden; }
+.form-section-title { font-size: 13px; font-weight: 700; color: var(--rose-dark); text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 16px; background: var(--rose-light); border-bottom: 1px solid var(--gray-200); }
+.form-field { padding: 12px 16px; border-bottom: 1px solid var(--gray-100); }
+.form-field:last-child { border-bottom: none; }
+.form-field label { display: block; font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.form-field input, .form-field select, .form-field textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--gray-200); border-radius: 10px; font-size: 16px; color: var(--gray-800); background: var(--white); -webkit-appearance: none; outline: none; font-family: -apple-system, sans-serif; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--rose); }
+.form-field textarea { min-height: 80px; resize: none; }
+.calc-field { background: var(--teal-light) !important; border-color: var(--teal) !important; color: var(--teal) !important; font-weight: 700 !important; }
+.readonly-field { background: var(--gray-100) !important; color: var(--gray-600) !important; }
+.check-field { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--gray-100); }
+.check-field input[type=checkbox] { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--rose); }
+.check-field label { font-size: 15px; color: var(--gray-800); }
+
+/* TABS */
+.tabs-scroll { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--white); border-bottom: 2px solid var(--gray-200); margin-bottom: 16px; padding: 0 4px; scrollbar-width: none; position: sticky; top: 0; z-index: 10; }
+.tabs-scroll::-webkit-scrollbar { display: none; }
+.tab-btn { flex-shrink: 0; padding: 12px 16px; border: none; background: none; font-size: 13px; font-weight: 600; color: var(--gray-400); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; margin-bottom: -2px; }
+.tab-btn.active { color: var(--rose); border-bottom-color: var(--rose); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* BUTTONS */
+.btn { padding: 14px 20px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 10px; -webkit-appearance: none; }
+.btn:active { opacity: 0.8; }
+.btn-primary { background: var(--rose); color: white; }
+.btn-secondary { background: var(--navy); color: white; }
+.btn-teal { background: var(--teal); color: white; }
+.btn-outline { background: white; border: 1.5px solid var(--gray-300); color: var(--gray-600); }
+.btn-danger { background: #b83c3c; color: white; }
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { margin-bottom: 0; }
+.save-bar { position: sticky; bottom: 0; background: white; padding: 12px 0 4px; border-top: 1px solid var(--gray-200); margin-top: 10px; }
+
+/* APPOINTMENTS */
+.appt-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--gray-100); }
+.appt-time { font-size: 15px; font-weight: 700; color: var(--navy); width: 50px; flex-shrink: 0; }
+.appt-info { flex: 1; }
+.appt-name { font-size: 15px; font-weight: 600; }
+.appt-type { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+/* SHEET MODAL */
+.sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; }
+.sheet-overlay.show { display: block; }
+.sheet { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-radius: 20px 20px 0 0; z-index: 201; max-height: 90vh; overflow-y: auto; padding-bottom: calc(20px + var(--safe-bottom)); transform: translateY(100%); transition: transform 0.3s ease; }
+.sheet.show { transform: translateY(0); }
+.sheet-handle { width: 36px; height: 4px; background: var(--gray-300); border-radius: 2px; margin: 12px auto 16px; }
+.sheet-title { font-size: 18px; font-weight: 700; color: var(--navy); padding: 0 16px 16px; }
+.sheet-body { padding: 0 16px 20px; }
+
+/* ALERT */
+.alert { padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; line-height: 1.6; }
+.alert-info { background: var(--teal-light); color: var(--teal); border-left: 3px solid var(--teal); }
+.alert-warn { background: #fff4e8; color: #8a5a1a; border-left: 3px solid #c9832a; }
+
+/* UPLOAD */
+.upload-zone { border: 2px dashed var(--gray-300); border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; background: var(--gray-100); margin: 10px 0; }
+.upload-zone:active { border-color: var(--teal); background: var(--teal-light); }
+.upload-ico { font-size: 32px; margin-bottom: 8px; }
+.upload-txt { font-size: 13px; color: var(--gray-400); }
+.img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.img-thumb { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; border: 2px solid var(--gray-200); }
+
+/* TOAST */
+#toast { position: fixed; bottom: 90px; left: 16px; right: 16px; background: var(--navy); color: white; padding: 14px 20px; border-radius: 12px; font-size: 14px; text-align: center; z-index: 999; display: none; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+
+/* FOLLOWUP */
+.fu-card { background: var(--white); border-radius: 14px; border: 1px solid var(--gray-200); margin-bottom: 14px; overflow: hidden; }
+.fu-card-header { padding: 12px 16px; background: var(--navy); color: white; display: flex; align-items: center; justify-content: space-between; }
+.fu-card-title { font-size: 15px; font-weight: 600; }
+.fu-remove-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+
+.hidden { display: none !important; }
+hr { border: none; border-top: 1px solid var(--gray-200); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <h1>Gyne<span>Care</span> Pro</h1>
+    <p>Mobile Clinic System</p>
+  </div>
+  <div class="splash-btns">
+    <button class="splash-btn" onclick="launch('all')">
+      <span class="ico">🏥</span>
+      <span class="txt">Full Clinic<span class="sub">OB + GYN patients</span></span>
+      <span>›</span>
+    </button>
+    <button class="splash-btn" onclick="launch('ob')">
+      <span class="ico">🤰</span>
+      <span class="txt">Obstetrics<span class="sub">Pregnancy files only</span></span>
+      <span>›</span>
+    </button>
+    <button class="splash-btn" onclick="launch('gyn')">
+      <span class="ico">🩺</span>
+      <span class="txt">Gynecology<span class="sub">GYN files only</span></span>
+      <span>›</span>
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="topbar" id="topbar">
+    <button class="back-btn hidden" id="back-btn" onclick="goBack()">‹</button>
+    <div class="topbar-title" id="topbar-title">GyneCare Pro</div>
+    <span class="mode-tag" id="mode-tag">Full Clinic</span>
+  </div>
+
+  <!-- SCROLL -->
+  <div class="scroll" id="scroll-area">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub" id="dash-date"></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-ico">👩</div><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Total Patients</div></div>
+        <div class="stat-card"><div class="stat-ico">🤰</div><div class="stat-num" id="s-ob">0</div><div class="stat-lbl">OB Files</div></div>
+        <div class="stat-card"><div class="stat-ico">🩺</div><div class="stat-num" id="s-gyn">0</div><div class="stat-lbl">GYN Files</div></div>
+        <div class="stat-card"><div class="stat-ico">📅</div><div class="stat-num" id="s-today">0</div><div class="stat-lbl">Today</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>Today's Appointments</h3></div>
+        <div id="dash-appts"><div style="padding:16px;color:var(--gray-400);font-size:14px">No appointments today.</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>Recent Files</h3></div>
+        <div id="dash-recent"><div style="padding:16px;color:var(--gray-400);font-size:14px">No recent files.</div></div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="page" id="page-patients">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="search" id="pt-search" placeholder="Search name, file number..." oninput="renderPatients()">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <select id="pt-filter" onchange="renderPatients()" style="flex:1;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;background:white;-webkit-appearance:none">
+          <option value="all">All Patients</option>
+          <option value="ob">OB Only</option>
+          <option value="gyn">GYN Only</option>
+        </select>
+        <button class="topbar-btn rose" style="padding:10px 18px;border-radius:10px;font-size:15px" onclick="showNewFileSheet()">+ New</button>
+      </div>
+      <div id="patient-list"></div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="page" id="page-appointments">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+        <div>
+          <div class="page-title">Appointments</div>
+          <input type="date" id="appt-dp" onchange="loadAppts()" style="margin-top:8px;padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;background:white;-webkit-appearance:none">
+        </div>
+        <button class="topbar-btn rose" style="padding:12px 16px;border-radius:10px;font-size:14px;margin-top:8px" onclick="showApptSheet()">+ Add</button>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>Appointments This Day</h3></div>
+        <div id="appt-list-body"><div style="padding:16px;color:var(--gray-400);font-size:14px">No appointments.</div></div>
+      </div>
+      <div class="section-card" style="margin-top:16px">
+        <div class="section-card-header"><h3>Upcoming 7 Days</h3></div>
+        <div id="appt-upcoming"><div style="padding:16px;color:var(--gray-400);font-size:14px">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- SYNC -->
+    <div class="page" id="page-sync">
+      <div class="page-title">Sync & Settings</div>
+      <div class="page-sub">Transfer data between iPhone and Laptop</div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>📤 Send Data to Laptop</h3></div>
+        <div class="section-card-body">
+          <p style="font-size:14px;color:var(--gray-600);line-height:1.6;margin-bottom:14px">Export all patient data. Then AirDrop or email the file to your laptop and import it there.</p>
+          <button class="btn btn-secondary" onclick="exportData()">Export All Data (JSON)</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>📥 Receive Data from Laptop</h3></div>
+        <div class="section-card-body">
+          <p style="font-size:14px;color:var(--gray-600);line-height:1.6;margin-bottom:14px">Import a backup JSON file from your laptop to sync all patient data to your iPhone.</p>
+          <button class="btn btn-teal" onclick="document.getElementById('import-file').click()">Import Backup File</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>⚙️ Clinic Settings</h3></div>
+        <div class="section-card-body">
+          <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Doctor Name</label><input id="set-doctor" placeholder="Dr. ..." style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+          <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Clinic Name</label><input id="set-clinic" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+          <div style="margin-bottom:16px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Phone</label><input id="set-phone" type="tel" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+          <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>ℹ️ How to Sync</h3></div>
+        <div class="section-card-body">
+          <div class="alert alert-info" style="margin-bottom:10px"><strong>Laptop → iPhone:</strong><br>1. Laptop: Settings → Export All Data<br>2. AirDrop the JSON file to iPhone<br>3. iPhone: Sync tab → Import Backup File</div>
+          <div class="alert alert-info"><strong>iPhone → Laptop:</strong><br>1. iPhone: Sync tab → Export All Data<br>2. AirDrop the JSON file to laptop<br>3. Laptop: Settings → Import Data</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OB FILE FORM -->
+    <div class="page" id="page-ob-form">
+      <input type="hidden" id="ob-id">
+      <div class="tabs-scroll">
+        <button class="tab-btn active" onclick="switchTab('ob','info',this)">👤 Info</button>
+        <button class="tab-btn" onclick="switchTab('ob','history',this)">📋 History</button>
+        <button class="tab-btn" onclick="switchTab('ob','obstetrics',this)">🤰 OB</button>
+        <button class="tab-btn" onclick="switchTab('ob','exam',this)">🔬 Exam</button>
+        <button class="tab-btn" onclick="switchTab('ob','blood',this)">🩸 Blood</button>
+        <button class="tab-btn" onclick="switchTab('ob','ultrasound',this)">📡 US</button>
+        <button class="tab-btn" onclick="switchTab('ob','followup',this)">📆 Visits</button>
+      </div>
+
+      <div class="tab-panel active" id="ob-tab-info">
+        <div class="form-card">
+          <div class="form-section-title">Personal Information</div>
+          <div class="form-field"><label>File Number</label><input id="ob-filenum" class="readonly-field" readonly></div>
+          <div class="form-field"><label>Last Name</label><input id="ob-lastname" placeholder="Family name" autocomplete="off"></div>
+          <div class="form-field"><label>First Name</label><input id="ob-firstname" placeholder="Given name" autocomplete="off"></div>
+          <div class="form-field"><label>Date of Birth</label><input type="date" id="ob-dob" onchange="calcAge('ob')"></div>
+          <div class="form-field"><label>Age</label><input id="ob-age" class="readonly-field" readonly></div>
+          <div class="form-field"><label>Blood Group</label><select id="ob-bloodgroup"><option value="">Select...</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="form-field"><label>Address</label><input id="ob-address"></div>
+          <div class="form-field"><label>Phone</label><input type="tel" id="ob-phone"></div>
+          <div class="form-field"><label>Email</label><input type="email" id="ob-email"></div>
+          <div class="form-field"><label>Emergency Contact</label><input id="ob-emergency"></div>
+          <div class="form-field"><label>Occupation</label><input id="ob-occupation"></div>
+          <div class="form-field"><label>Notes</label><textarea id="ob-notes"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="ob-tab-history">
+        <div class="form-card">
+          <div class="form-section-title">Family History</div>
+          <div class="form-field"><label>Diabetes in Family</label><select id="ob-fam-diabetes"><option value="">Unknown</option><option>None</option><option>Mother</option><option>Father</option><option>Both</option></select></div>
+          <div class="form-field"><label>Hypertension in Family</label><select id="ob-fam-htn"><option value="">Unknown</option><option>None</option><option>Mother</option><option>Father</option><option>Both</option></select></div>
+          <div class="form-field"><label>Cancer in Family</label><select id="ob-fam-cancer"><option value="">Unknown</option><option>None</option><option>Breast</option><option>Ovarian</option><option>Cervical</option><option>Other</option></select></div>
+          <div class="form-field"><label>Other Family History</label><textarea id="ob-fam-other"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Lifestyle</div>
+          <div class="form-field"><label>Tobacco</label><select id="ob-tobacco"><option>None</option><option>Former smoker</option><option>1-10 per day</option><option>10-20 per day</option><option>More than 20 per day</option></select></div>
+          <div class="form-field"><label>Alcohol</label><select id="ob-alcohol"><option>None</option><option>Occasional</option><option>Moderate</option><option>Daily</option></select></div>
+          <div class="form-field"><label>Drug Allergies</label><input id="ob-allergy-drug" placeholder="e.g. Penicillin"></div>
+          <div class="form-field"><label>Food Allergies</label><input id="ob-allergy-food"></div>
+          <div class="form-field"><label>Other Allergies</label><input id="ob-allergy-other"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Personal Medical History</div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-diabetes"><label for="ob-hx-diabetes">Diabetes Mellitus</label></div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-htn"><label for="ob-hx-htn">Hypertension</label></div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-thyroid"><label for="ob-hx-thyroid">Thyroid Disease</label></div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-cardiac"><label for="ob-hx-cardiac">Cardiac Disease</label></div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-renal"><label for="ob-hx-renal">Renal Disease</label></div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-epilepsy"><label for="ob-hx-epilepsy">Epilepsy</label></div>
+          <div class="check-field"><input type="checkbox" id="ob-hx-asthma"><label for="ob-hx-asthma">Asthma</label></div>
+          <div class="form-field"><label>Details and Other Conditions</label><textarea id="ob-hx-detail"></textarea></div>
+          <div class="form-field"><label>Surgical History</label><textarea id="ob-surgical"></textarea></div>
+          <div class="form-field"><label>Current Medications</label><textarea id="ob-medications"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="ob-tab-obstetrics">
+        <div class="form-card">
+          <div class="form-section-title">Obstetrical Parameters</div>
+          <div class="form-field"><label>Gravida</label><input type="number" id="ob-gravida" min="0"></div>
+          <div class="form-field"><label>Para</label><input type="number" id="ob-para" min="0"></div>
+          <div class="form-field"><label>Abortus</label><input type="number" id="ob-abortus" min="0"></div>
+          <div class="form-field"><label>Living Children</label><input type="number" id="ob-living" min="0"></div>
+          <div class="form-field"><label>Cycle Duration (days)</label><input type="number" id="ob-cycle" value="28"></div>
+          <div class="form-field"><label>Last Menstrual Period (LMP)</label><input type="date" id="ob-lmp" onchange="calcOB()"></div>
+          <div class="form-field"><label>Gestational Age — Auto Calculated</label><input id="ob-ga" class="calc-field" readonly placeholder="Enter LMP above"></div>
+          <div class="form-field"><label>Estimated Due Date — Auto Calculated</label><input id="ob-edd" class="calc-field" readonly></div>
+          <div class="form-field"><label>Trimester</label><input id="ob-trimester" class="calc-field" readonly></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Previous Pregnancies</div>
+          <div class="form-field"><textarea id="ob-prev-preg" placeholder="Year - Type SVD/CS/Abortion - GA - Birth weight - Complications"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Contraception History</div>
+          <div class="form-field"><textarea id="ob-contraception"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="ob-tab-exam">
+        <div class="form-card">
+          <div class="form-section-title">General Examination</div>
+          <div class="form-field"><label>Weight (kg)</label><input type="number" id="ob-weight" step="0.1" oninput="calcBMI('ob')"></div>
+          <div class="form-field"><label>Height (cm)</label><input type="number" id="ob-height" oninput="calcBMI('ob')"></div>
+          <div class="form-field"><label>BMI — Auto Calculated</label><input id="ob-bmi" class="calc-field" readonly></div>
+          <div class="form-field"><label>Blood Pressure (mmHg)</label><input id="ob-bp" placeholder="120/80"></div>
+          <div class="form-field"><label>Pulse (bpm)</label><input type="number" id="ob-pulse"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Gynecologic Examination</div>
+          <div class="form-field"><label>Vulva and Perineum</label><textarea id="ob-vulva"></textarea></div>
+          <div class="form-field"><label>Vagina</label><textarea id="ob-vagina"></textarea></div>
+          <div class="form-field"><label>Cervix (Speculum)</label><textarea id="ob-cervix"></textarea></div>
+          <div class="form-field"><label>Uterus (Bimanual)</label><textarea id="ob-uterus"></textarea></div>
+          <div class="form-field"><label>Adnexa</label><textarea id="ob-adnexa"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Pap Smear</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-pap-date"></div>
+          <div class="form-field"><label>Result</label><select id="ob-pap-result"><option value="">Select...</option><option>Negative (Normal)</option><option>ASC-US</option><option>ASC-H</option><option>LSIL</option><option>HSIL</option><option>AGC</option><option>Unsatisfactory</option></select></div>
+          <div class="form-field"><label>HPV Test</label><select id="ob-hpv"><option value="">Not done</option><option>Negative</option><option>HPV 16+</option><option>HPV 18+</option><option>Other HR-HPV</option></select></div>
+          <div class="form-field"><label>Recommendations</label><textarea id="ob-pap-notes"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="ob-tab-blood">
+        <div class="form-card">
+          <div class="form-section-title">First Trimester Blood Tests</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-bt1-date"></div>
+          <div class="form-field"><label>Blood Group and Rh</label><input id="ob-bt-bg"></div>
+          <div class="form-field"><label>Hb (g/dL)</label><input type="number" id="ob-hb" step="0.1"></div>
+          <div class="form-field"><label>Platelets (/µL)</label><input type="number" id="ob-plt"></div>
+          <div class="form-field"><label>WBC (/µL)</label><input type="number" id="ob-wbc"></div>
+          <div class="form-field"><label>Toxoplasmosis IgG</label><select id="ob-toxo-igg"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>Toxoplasmosis IgM</label><select id="ob-toxo-igm"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>Rubella IgG</label><select id="ob-rubella-igg"><option value="">-</option><option>Negative</option><option>Positive (immune)</option></select></div>
+          <div class="form-field"><label>Rubella IgM</label><select id="ob-rubella-igm"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>CMV IgG</label><select id="ob-cmv-igg"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>CMV IgM</label><select id="ob-cmv-igm"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>HIV</label><select id="ob-hiv"><option value="">-</option><option>Non-reactive</option><option>Reactive</option></select></div>
+          <div class="form-field"><label>VDRL (Syphilis)</label><select id="ob-vdrl"><option value="">-</option><option>Non-reactive</option><option>Reactive</option></select></div>
+          <div class="form-field"><label>HBs Ag (Hepatitis B)</label><select id="ob-hbs"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>HCV Ab</label><select id="ob-hcv"><option value="">-</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>TSH (mIU/L)</label><input type="number" id="ob-tsh" step="0.01"></div>
+          <div class="form-field"><label>Fasting Glucose (mg/dL)</label><input type="number" id="ob-glucose"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Second Trimester Tests</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-bt2-date"></div>
+          <div class="form-field"><label>OGTT 1h (mg/dL)</label><input type="number" id="ob-ogtt1"></div>
+          <div class="form-field"><label>OGTT 2h (mg/dL)</label><input type="number" id="ob-ogtt2"></div>
+          <div class="form-field"><label>Hb (g/dL)</label><input type="number" id="ob-hb2" step="0.1"></div>
+          <div class="form-field"><label>Ferritin (ng/mL)</label><input type="number" id="ob-ferritin"></div>
+          <div class="form-field"><label>Additional Tests</label><textarea id="ob-bt2-extra"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Third Trimester Tests</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-bt3-date"></div>
+          <div class="form-field"><label>Hb (g/dL)</label><input type="number" id="ob-hb3" step="0.1"></div>
+          <div class="form-field"><label>GBS (Group B Strep)</label><select id="ob-gbs"><option value="">Not done</option><option>Negative</option><option>Positive</option></select></div>
+          <div class="form-field"><label>Additional Tests</label><textarea id="ob-bt3-extra"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="ob-tab-ultrasound">
+        <div class="alert alert-info">Tap the upload zones to import Vinno ultrasound images from your iPhone Photos or Files app.</div>
+        <div class="form-card">
+          <div class="form-section-title">First Trimester Scan (11-14 weeks)</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-us1-date"></div>
+          <div class="form-field"><label>GA at Scan</label><input id="ob-us1-ga" placeholder="e.g. 12w3d"></div>
+          <div class="form-field"><label>CRL (mm)</label><input type="number" id="ob-crl" step="0.1"></div>
+          <div class="form-field"><label>NT (mm)</label><input type="number" id="ob-nt" step="0.1"></div>
+          <div class="form-field"><label>FHR (bpm)</label><input type="number" id="ob-fhr1"></div>
+          <div class="form-field"><label>Findings</label><textarea id="ob-us1-findings"></textarea></div>
+          <div class="form-field">
+            <div class="upload-zone" onclick="document.getElementById('ob-us1-file').click()">
+              <div class="upload-ico">📡</div>
+              <div class="upload-txt">Tap to add first trimester ultrasound images</div>
+            </div>
+            <input type="file" id="ob-us1-file" multiple accept="image/*" style="display:none" onchange="addImgs(this,'ob-us1-imgs')">
+            <div class="img-grid" id="ob-us1-imgs"></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Second Trimester Anatomy Scan (18-22 weeks)</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-us2-date"></div>
+          <div class="form-field"><label>GA at Scan</label><input id="ob-us2-ga"></div>
+          <div class="form-field"><label>BPD (mm)</label><input type="number" id="ob-bpd" step="0.1"></div>
+          <div class="form-field"><label>HC (mm)</label><input type="number" id="ob-hc" step="0.1"></div>
+          <div class="form-field"><label>AC (mm)</label><input type="number" id="ob-ac" step="0.1"></div>
+          <div class="form-field"><label>FL (mm)</label><input type="number" id="ob-fl" step="0.1"></div>
+          <div class="form-field"><label>EFW (g)</label><input type="number" id="ob-efw"></div>
+          <div class="form-field"><label>Placenta Location</label><select id="ob-placenta"><option value="">Select...</option><option>Anterior</option><option>Posterior</option><option>Fundal</option><option>Low-lying</option><option>Previa</option></select></div>
+          <div class="form-field"><label>AFI (cm)</label><input type="number" id="ob-afi" step="0.1"></div>
+          <div class="form-field"><label>Fetal Anatomy</label><textarea id="ob-anatomy"></textarea></div>
+          <div class="form-field"><label>Doppler Findings</label><textarea id="ob-doppler"></textarea></div>
+          <div class="form-field">
+            <div class="upload-zone" onclick="document.getElementById('ob-us2-file').click()">
+              <div class="upload-ico">📡</div>
+              <div class="upload-txt">Tap to add second trimester scan images</div>
+            </div>
+            <input type="file" id="ob-us2-file" multiple accept="image/*" style="display:none" onchange="addImgs(this,'ob-us2-imgs')">
+            <div class="img-grid" id="ob-us2-imgs"></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Third Trimester Growth Scan</div>
+          <div class="form-field"><label>Date</label><input type="date" id="ob-us3-date"></div>
+          <div class="form-field"><label>GA at Scan</label><input id="ob-us3-ga"></div>
+          <div class="form-field"><label>EFW (g)</label><input type="number" id="ob-efw3"></div>
+          <div class="form-field"><label>AFI (cm)</label><input type="number" id="ob-afi3" step="0.1"></div>
+          <div class="form-field"><label>Findings and Presentation</label><textarea id="ob-us3-findings"></textarea></div>
+          <div class="form-field">
+            <div class="upload-zone" onclick="document.getElementById('ob-us3-file').click()">
+              <div class="upload-ico">📡</div>
+              <div class="upload-txt">Tap to add third trimester scan images</div>
+            </div>
+            <input type="file" id="ob-us3-file" multiple accept="image/*" style="display:none" onchange="addImgs(this,'ob-us3-imgs')">
+            <div class="img-grid" id="ob-us3-imgs"></div>
+          </div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="ob-tab-followup">
+        <button class="btn btn-primary" style="margin-bottom:16px" onclick="addFU('ob')">+ Add Follow-up Visit</button>
+        <div id="ob-fu-list"></div>
+        <div class="save-bar"><button class="btn btn-outline" onclick="saveOB()">💾 Save File</button></div>
+      </div>
+    </div>
+
+    <!-- GYN FILE FORM -->
+    <div class="page" id="page-gyn-form">
+      <input type="hidden" id="gyn-id">
+      <div class="tabs-scroll">
+        <button class="tab-btn active" onclick="switchTab('gyn','info',this)">👤 Info</button>
+        <button class="tab-btn" onclick="switchTab('gyn','history',this)">📋 History</button>
+        <button class="tab-btn" onclick="switchTab('gyn','exam',this)">🔬 Exam</button>
+        <button class="tab-btn" onclick="switchTab('gyn','ultrasound',this)">📡 US</button>
+        <button class="tab-btn" onclick="switchTab('gyn','labs',this)">🩸 Labs</button>
+        <button class="tab-btn" onclick="switchTab('gyn','followup',this)">📆 Visits</button>
+      </div>
+
+      <div class="tab-panel active" id="gyn-tab-info">
+        <div class="form-card">
+          <div class="form-section-title">Personal Information</div>
+          <div class="form-field"><label>File Number</label><input id="gyn-filenum" class="readonly-field" readonly></div>
+          <div class="form-field"><label>Last Name</label><input id="gyn-lastname" autocomplete="off"></div>
+          <div class="form-field"><label>First Name</label><input id="gyn-firstname" autocomplete="off"></div>
+          <div class="form-field"><label>Date of Birth</label><input type="date" id="gyn-dob" onchange="calcAge('gyn')"></div>
+          <div class="form-field"><label>Age</label><input id="gyn-age" class="readonly-field" readonly></div>
+          <div class="form-field"><label>Blood Group</label><select id="gyn-bloodgroup"><option value="">Select...</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="form-field"><label>Address</label><input id="gyn-address"></div>
+          <div class="form-field"><label>Phone</label><input type="tel" id="gyn-phone"></div>
+          <div class="form-field"><label>Email</label><input type="email" id="gyn-email"></div>
+          <div class="form-field"><label>Main Complaint</label><input id="gyn-complaint"></div>
+          <div class="form-field"><label>Marital Status</label><select id="gyn-marital"><option value="">Select...</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>
+          <div class="form-field"><label>Menopausal Status</label><select id="gyn-menopause"><option>Pre-menopausal</option><option>Peri-menopausal</option><option>Post-menopausal</option></select></div>
+          <div class="form-field"><label>Notes</label><textarea id="gyn-notes"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveGYN()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="gyn-tab-history">
+        <div class="form-card">
+          <div class="form-section-title">Menstrual History</div>
+          <div class="form-field"><label>Menarche (age)</label><input type="number" id="gyn-menarche"></div>
+          <div class="form-field"><label>Cycle (days)</label><input type="number" id="gyn-cycle" value="28"></div>
+          <div class="form-field"><label>Duration (days)</label><input type="number" id="gyn-mensdur" value="5"></div>
+          <div class="form-field"><label>Flow</label><select id="gyn-flow"><option>Normal</option><option>Light</option><option>Heavy</option><option>Very Heavy</option></select></div>
+          <div class="form-field"><label>LMP</label><input type="date" id="gyn-lmp"></div>
+          <div class="form-field"><label>Dysmenorrhea</label><select id="gyn-dysmenorrhea"><option>None</option><option>Mild</option><option>Moderate</option><option>Severe</option></select></div>
+          <div class="form-field"><label>Intermenstrual Bleeding</label><select id="gyn-imb"><option>No</option><option>Yes</option></select></div>
+          <div class="form-field"><label>Postcoital Bleeding</label><select id="gyn-pcb"><option>No</option><option>Yes</option></select></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Obstetric History</div>
+          <div class="form-field"><label>Gravida</label><input type="number" id="gyn-gravida" min="0"></div>
+          <div class="form-field"><label>Para</label><input type="number" id="gyn-para" min="0"></div>
+          <div class="form-field"><label>Abortus</label><input type="number" id="gyn-abortus" min="0"></div>
+          <div class="form-field"><label>Details</label><textarea id="gyn-ob-detail"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Family History</div>
+          <div class="form-field"><label>Cancer in Family</label><input id="gyn-fam-cancer" placeholder="Member and type"></div>
+          <div class="form-field"><label>Diabetes</label><select id="gyn-fam-diabetes"><option value="">Unknown</option><option>None</option><option>Mother</option><option>Father</option></select></div>
+          <div class="form-field"><label>Hypertension</label><select id="gyn-fam-htn"><option value="">Unknown</option><option>None</option><option>Mother</option><option>Father</option></select></div>
+          <div class="form-field"><label>Other Family History</label><textarea id="gyn-fam-other"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Lifestyle and Allergies</div>
+          <div class="form-field"><label>Tobacco</label><select id="gyn-tobacco"><option>None</option><option>Former</option><option>1-10 per day</option><option>More than 10 per day</option></select></div>
+          <div class="form-field"><label>Alcohol</label><select id="gyn-alcohol"><option>None</option><option>Occasional</option><option>Regular</option></select></div>
+          <div class="form-field"><label>Drug Allergies</label><input id="gyn-allergy-drug"></div>
+          <div class="form-field"><label>Other Allergies</label><input id="gyn-allergy-other"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Personal Medical History</div>
+          <div class="check-field"><input type="checkbox" id="gyn-hx-diabetes"><label for="gyn-hx-diabetes">Diabetes</label></div>
+          <div class="check-field"><input type="checkbox" id="gyn-hx-htn"><label for="gyn-hx-htn">Hypertension</label></div>
+          <div class="check-field"><input type="checkbox" id="gyn-hx-thyroid"><label for="gyn-hx-thyroid">Thyroid Disease</label></div>
+          <div class="check-field"><input type="checkbox" id="gyn-hx-pcos"><label for="gyn-hx-pcos">PCOS</label></div>
+          <div class="check-field"><input type="checkbox" id="gyn-hx-endo"><label for="gyn-hx-endo">Endometriosis</label></div>
+          <div class="check-field"><input type="checkbox" id="gyn-hx-fibroids"><label for="gyn-hx-fibroids">Uterine Fibroids</label></div>
+          <div class="form-field"><label>Details</label><textarea id="gyn-hx-detail"></textarea></div>
+          <div class="form-field"><label>Surgical History</label><textarea id="gyn-surgical"></textarea></div>
+          <div class="form-field"><label>Current Medications</label><textarea id="gyn-medications"></textarea></div>
+          <div class="form-field"><label>Contraception</label><textarea id="gyn-contraception"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveGYN()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="gyn-tab-exam">
+        <div class="form-card">
+          <div class="form-section-title">General Examination</div>
+          <div class="form-field"><label>Weight (kg)</label><input type="number" id="gyn-weight" step="0.1" oninput="calcBMI('gyn')"></div>
+          <div class="form-field"><label>Height (cm)</label><input type="number" id="gyn-height" oninput="calcBMI('gyn')"></div>
+          <div class="form-field"><label>BMI — Auto Calculated</label><input id="gyn-bmi" class="calc-field" readonly></div>
+          <div class="form-field"><label>Blood Pressure (mmHg)</label><input id="gyn-bp" placeholder="120/80"></div>
+          <div class="form-field"><label>Pulse (bpm)</label><input type="number" id="gyn-pulse"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Gynecologic Examination</div>
+          <div class="form-field"><label>Abdomen</label><textarea id="gyn-abdomen"></textarea></div>
+          <div class="form-field"><label>Vulva</label><textarea id="gyn-vulva"></textarea></div>
+          <div class="form-field"><label>Vagina</label><textarea id="gyn-vagina"></textarea></div>
+          <div class="form-field"><label>Cervix (Speculum)</label><textarea id="gyn-cervix"></textarea></div>
+          <div class="form-field"><label>Uterus (Bimanual)</label><textarea id="gyn-uterus"></textarea></div>
+          <div class="form-field"><label>Adnexa</label><textarea id="gyn-adnexa"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Pap Smear</div>
+          <div class="form-field"><label>Date</label><input type="date" id="gyn-pap-date"></div>
+          <div class="form-field"><label>Result</label><select id="gyn-pap-result"><option value="">Select...</option><option>Negative (Normal)</option><option>ASC-US</option><option>LSIL</option><option>HSIL</option><option>AGC</option><option>Unsatisfactory</option></select></div>
+          <div class="form-field"><label>HPV Test</label><select id="gyn-hpv"><option value="">Not done</option><option>Negative</option><option>HPV 16+</option><option>HPV 18+</option></select></div>
+          <div class="form-field"><label>Follow-up Plan</label><textarea id="gyn-pap-notes"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Breast Examination</div>
+          <div class="form-field"><textarea id="gyn-breast"></textarea></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Diagnosis and Management Plan</div>
+          <div class="form-field"><label>Diagnosis</label><textarea id="gyn-diagnosis"></textarea></div>
+          <div class="form-field"><label>Management Plan</label><textarea id="gyn-plan"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveGYN()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="gyn-tab-ultrasound">
+        <div class="form-card">
+          <div class="form-section-title">Gynecologic Ultrasound</div>
+          <div class="form-field"><label>Date</label><input type="date" id="gyn-us-date"></div>
+          <div class="form-field"><label>Route</label><select id="gyn-us-route"><option>Transabdominal</option><option>Transvaginal</option><option>Both</option></select></div>
+          <div class="form-field"><label>Indication</label><input id="gyn-us-indication"></div>
+          <div class="form-field"><label>Uterus Position</label><select id="gyn-ut-pos"><option>Anteverted</option><option>Retroverted</option><option>Axial</option></select></div>
+          <div class="form-field"><label>Uterus Size (L x W x AP cm)</label><input id="gyn-ut-size" placeholder="e.g. 7.5 x 4.2 x 5.1"></div>
+          <div class="form-field"><label>Endometrial Thickness (mm)</label><input type="number" id="gyn-endo-thick" step="0.1"></div>
+          <div class="form-field"><label>Myometrium</label><select id="gyn-myo"><option>Homogeneous</option><option>Heterogeneous</option><option>Fibroid(s)</option><option>Adenomyosis</option></select></div>
+          <div class="form-field"><label>Uterine Findings</label><textarea id="gyn-ut-findings"></textarea></div>
+          <div class="form-field"><label>Right Ovary Size</label><input id="gyn-rov-size"></div>
+          <div class="form-field"><label>Right Ovary Findings</label><input id="gyn-rov-find"></div>
+          <div class="form-field"><label>Left Ovary Size</label><input id="gyn-lov-size"></div>
+          <div class="form-field"><label>Left Ovary Findings</label><input id="gyn-lov-find"></div>
+          <div class="form-field"><label>Free Fluid (POD)</label><input id="gyn-free-fluid" placeholder="None / minimal / moderate"></div>
+          <div class="form-field"><label>Doppler</label><textarea id="gyn-doppler"></textarea></div>
+          <div class="form-field"><label>Ultrasound Conclusion</label><textarea id="gyn-us-conclusion"></textarea></div>
+          <div class="form-field">
+            <div class="upload-zone" onclick="document.getElementById('gyn-us-file').click()">
+              <div class="upload-ico">📡</div>
+              <div class="upload-txt">Tap to add gynecologic ultrasound images</div>
+            </div>
+            <input type="file" id="gyn-us-file" multiple accept="image/*" style="display:none" onchange="addImgs(this,'gyn-us-imgs')">
+            <div class="img-grid" id="gyn-us-imgs"></div>
+          </div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveGYN()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="gyn-tab-labs">
+        <div class="form-card">
+          <div class="form-section-title">Hormonal Profile</div>
+          <div class="form-field"><label>Date</label><input type="date" id="gyn-lab-date"></div>
+          <div class="form-field"><label>FSH (mIU/mL)</label><input type="number" id="gyn-fsh" step="0.1"></div>
+          <div class="form-field"><label>LH (mIU/mL)</label><input type="number" id="gyn-lh" step="0.1"></div>
+          <div class="form-field"><label>Estradiol (pg/mL)</label><input type="number" id="gyn-e2" step="0.1"></div>
+          <div class="form-field"><label>Progesterone (ng/mL)</label><input type="number" id="gyn-prog" step="0.1"></div>
+          <div class="form-field"><label>Prolactin (ng/mL)</label><input type="number" id="gyn-prl" step="0.1"></div>
+          <div class="form-field"><label>TSH (mIU/L)</label><input type="number" id="gyn-tsh" step="0.01"></div>
+          <div class="form-field"><label>AMH (ng/mL)</label><input type="number" id="gyn-amh" step="0.01"></div>
+          <div class="form-field"><label>Testosterone (ng/dL)</label><input type="number" id="gyn-testo" step="0.1"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">Tumor Markers</div>
+          <div class="form-field"><label>CA-125 (U/mL)</label><input type="number" id="gyn-ca125" step="0.1"></div>
+          <div class="form-field"><label>HE4 (pmol/L)</label><input type="number" id="gyn-he4" step="0.1"></div>
+          <div class="form-field"><label>CA 19-9 (U/mL)</label><input type="number" id="gyn-ca199" step="0.1"></div>
+          <div class="form-field"><label>AFP (ng/mL)</label><input type="number" id="gyn-afp" step="0.1"></div>
+        </div>
+        <div class="form-card">
+          <div class="form-section-title">General Lab Tests</div>
+          <div class="form-field"><label>Hb (g/dL)</label><input type="number" id="gyn-hb" step="0.1"></div>
+          <div class="form-field"><label>Fasting Glucose (mg/dL)</label><input type="number" id="gyn-glucose"></div>
+          <div class="form-field"><label>Cholesterol (mg/dL)</label><input type="number" id="gyn-chol"></div>
+          <div class="form-field"><label>HbA1c (%)</label><input type="number" id="gyn-hba1c" step="0.1"></div>
+          <div class="form-field"><label>Additional Results</label><textarea id="gyn-lab-extra"></textarea></div>
+        </div>
+        <div class="save-bar"><button class="btn btn-primary" onclick="saveGYN()">💾 Save File</button></div>
+      </div>
+
+      <div class="tab-panel" id="gyn-tab-followup">
+        <button class="btn btn-primary" style="margin-bottom:16px" onclick="addFU('gyn')">+ Add Follow-up Visit</button>
+        <div id="gyn-fu-list"></div>
+        <div class="save-bar"><button class="btn btn-outline" onclick="saveGYN()">💾 Save File</button></div>
+      </div>
+    </div>
+
+  </div><!-- end scroll -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottomnav" id="bottomnav">
+    <button class="bnav-item active" id="bnav-home" onclick="bnav('dashboard',this)"><span class="bico">🏠</span>Home</button>
+    <button class="bnav-item" id="bnav-patients" onclick="bnav('patients',this)"><span class="bico">👥</span>Patients</button>
+    <button class="bnav-item" id="bnav-appointments" onclick="bnav('appointments',this)"><span class="bico">📅</span>Appts</button>
+    <button class="bnav-item" id="bnav-sync" onclick="bnav('sync',this)"><span class="bico">🔄</span>Sync</button>
+  </div>
+</div>
+
+<!-- SHEETS -->
+<div class="sheet-overlay" id="new-file-overlay" onclick="closeSheet('new-file')">
+  <div class="sheet" id="new-file-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">New Patient File</div>
+    <div class="sheet-body">
+      <button class="btn btn-primary" onclick="closeSheet('new-file');newFile('ob')">🤰 New Obstetrics File</button>
+      <button class="btn btn-teal" onclick="closeSheet('new-file');newFile('gyn')">🩺 New Gynecology File</button>
+      <button class="btn btn-outline" onclick="closeSheet('new-file')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-overlay" id="appt-overlay" onclick="closeSheet('appt')">
+  <div class="sheet" id="appt-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">New Appointment</div>
+    <div class="sheet-body">
+      <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Last Name</label><input id="m-lastname" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+      <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">First Name</label><input id="m-firstname" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+      <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Date</label><input type="date" id="m-date" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+      <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Time</label><input type="time" id="m-time" value="09:00" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+      <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Type</label>
+        <select id="m-type" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;background:white;-webkit-appearance:none">
+          <option>OB - First Visit</option><option>OB - Follow-up</option><option>GYN - Consultation</option><option>GYN - Follow-up</option><option>Pap Smear</option><option>Ultrasound</option><option>Other</option>
+        </select>
+      </div>
+      <div style="margin-bottom:20px"><label style="font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;display:block;margin-bottom:6px">Phone</label><input type="tel" id="m-phone" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:16px;-webkit-appearance:none"></div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeSheet('appt')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveAppt()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var appMode='all', pageHistory=[], fuCount=0;
+
+function dbGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):[]}catch(e){return[]}}
+function dbSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function dbGetObj(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):{}}catch(e){return{}}}
+
+function launch(mode){
+  appMode=mode;
+  document.getElementById('splash').style.display='none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('mode-tag').textContent=mode==='ob'?'Obstetrics':mode==='gyn'?'Gynecology':'Full Clinic';
+  var now=new Date();
+  document.getElementById('dash-date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('appt-dp').value=now.toISOString().substr(0,10);
+  updateDashboard(); loadAppts(); loadSettings(); renderPatients();
+}
+
+function bnav(page,btn){
+  document.querySelectorAll('.bnav-item').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
+  showPage(page);
+  var titles={dashboard:'GyneCare Pro',patients:'Patients',appointments:'Appointments',sync:'Sync & Settings'};
+  document.getElementById('topbar-title').textContent=titles[page]||'GyneCare Pro';
+  document.getElementById('back-btn').classList.add('hidden');
+  document.getElementById('bottomnav').style.display='flex';
+  pageHistory=[];
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  var pg=document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+}
+
+function goBack(){
+  if(pageHistory.length>0){
+    var prev=pageHistory.pop();
+    showPage(prev);
+    if(pageHistory.length===0){
+      document.getElementById('back-btn').classList.add('hidden');
+      document.getElementById('bottomnav').style.display='flex';
+      // restore bottom nav active state
+      var titles={dashboard:'GyneCare Pro',patients:'Patients',appointments:'Appointments',sync:'Sync & Settings'};
+      document.getElementById('topbar-title').textContent=titles[prev]||'GyneCare Pro';
+    }
+  }
+}
+
+function openPatientForm(type){
+  var fromPage=document.querySelector('.page.active');
+  var fromId=fromPage?fromPage.id.replace('page-',''):'patients';
+  pageHistory.push(fromId);
+  document.getElementById('back-btn').classList.remove('hidden');
+  document.getElementById('bottomnav').style.display='none';
+  showPage(type+'-form');
+  // reset tabs
+  var form=document.getElementById('page-'+type+'-form');
+  form.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+  form.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  var fp=form.querySelector('.tab-panel'), fb=form.querySelector('.tab-btn');
+  if(fp) fp.classList.add('active');
+  if(fb) fb.classList.add('active');
+}
+
+function showNewFileSheet(){
+  document.getElementById('new-file-overlay').classList.add('show');
+  document.getElementById('new-file-sheet').classList.add('show');
+}
+function showApptSheet(){
+  document.getElementById('appt-overlay').classList.add('show');
+  document.getElementById('appt-sheet').classList.add('show');
+}
+function closeSheet(n){
+  document.getElementById(n+'-overlay').classList.remove('show');
+  document.getElementById(n+'-sheet').classList.remove('show');
+}
+
+function switchTab(type,tab,btn){
+  var form=document.getElementById('page-'+type+'-form');
+  form.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+  form.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  var p=document.getElementById(type+'-tab-'+tab);
+  if(p) p.classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+}
+
+function calcAge(type){
+  var dob=document.getElementById(type+'-dob').value;
+  if(!dob) return;
+  document.getElementById(type+'-age').value=Math.floor((new Date()-new Date(dob))/(365.25*24*60*60*1000))+' years';
+}
+function calcBMI(type){
+  var w=parseFloat(document.getElementById(type+'-weight').value);
+  var h=parseFloat(document.getElementById(type+'-height').value)/100;
+  if(w&&h) document.getElementById(type+'-bmi').value=(w/(h*h)).toFixed(1);
+}
+function calcOB(){
+  var lmp=document.getElementById('ob-lmp').value;
+  if(!lmp) return;
+  var d=Math.floor((new Date()-new Date(lmp))/(1000*60*60*24));
+  var w=Math.floor(d/7),days=d%7;
+  document.getElementById('ob-ga').value=w+' weeks + '+days+' days';
+  var edd=new Date(new Date(lmp).getTime()+280*24*60*60*1000);
+  document.getElementById('ob-edd').value=edd.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('ob-trimester').value=w<14?'1st Trimester':w<28?'2nd Trimester':'3rd Trimester';
+}
+
+function genFileNum(type){
+  if(document.getElementById(type+'-id').value) return;
+  var list=dbGet(type+'-patients');
+  var prefix=type==='ob'?'OB':'GY';
+  var yr=new Date().getFullYear().toString().substr(2);
+  document.getElementById(type+'-filenum').value=prefix+'-'+yr+'-'+('0000'+(list.length+1)).slice(-4);
+}
+
+function newFile(type){
+  resetForm(type); genFileNum(type);
+  document.getElementById('topbar-title').textContent='New '+(type==='ob'?'OB':'GYN')+' File';
+  openPatientForm(type);
+}
+
+function resetForm(type){
+  var form=document.getElementById('page-'+type+'-form');
+  form.querySelectorAll('input').forEach(function(el){if(el.type==='checkbox')el.checked=false;else el.value='';});
+  form.querySelectorAll('select').forEach(function(el){el.selectedIndex=0;});
+  form.querySelectorAll('textarea').forEach(function(el){el.value='';});
+  document.getElementById(type+'-id').value='';
+  ['ob-us1-imgs','ob-us2-imgs','ob-us3-imgs','gyn-us-imgs'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='';});
+  var fu=document.getElementById(type+'-fu-list');
+  if(fu) fu.innerHTML='';
+}
+
+function collectData(type){
+  var data={_type:type,_updated:new Date().toISOString()};
+  var form=document.getElementById('page-'+type+'-form');
+  form.querySelectorAll('input[id],select[id],textarea[id]').forEach(function(el){
+    if(el.type==='checkbox') data[el.id]=el.checked; else data[el.id]=el.value;
+  });
+  ['ob-us1-imgs','ob-us2-imgs','ob-us3-imgs','gyn-us-imgs'].forEach(function(cid){
+    var c=document.getElementById(cid);
+    if(!c) return;
+    data[cid]=Array.from(c.querySelectorAll('img')).map(function(i){return i.src;});
+  });
+  return data;
+}
+
+function saveOB(){
+  var ln=document.getElementById('ob-lastname').value;
+  if(!ln){alert('Please enter patient last name.');return;}
+  var data=collectData('ob');
+  var list=dbGet('ob-patients');
+  var eid=document.getElementById('ob-id').value;
+  if(eid){for(var i=0;i<list.length;i++){if(list[i]['ob-id']===eid){data['ob-id']=eid;list[i]=data;break;}}}
+  else{data['ob-id']=''+Date.now();document.getElementById('ob-id').value=data['ob-id'];list.push(data);}
+  dbSet('ob-patients',list);
+  document.getElementById('topbar-title').textContent=ln+' '+(document.getElementById('ob-firstname').value||'');
+  toast('OB file saved ✓'); updateDashboard(); renderPatients();
+}
+
+function saveGYN(){
+  var ln=document.getElementById('gyn-lastname').value;
+  if(!ln){alert('Please enter patient last name.');return;}
+  var data=collectData('gyn');
+  var list=dbGet('gyn-patients');
+  var eid=document.getElementById('gyn-id').value;
+  if(eid){for(var i=0;i<list.length;i++){if(list[i]['gyn-id']===eid){data['gyn-id']=eid;list[i]=data;break;}}}
+  else{data['gyn-id']=''+Date.now();document.getElementById('gyn-id').value=data['gyn-id'];list.push(data);}
+  dbSet('gyn-patients',list);
+  document.getElementById('topbar-title').textContent=ln+' '+(document.getElementById('gyn-firstname').value||'');
+  toast('GYN file saved ✓'); updateDashboard(); renderPatients();
+}
+
+function loadPatient(type,id){
+  var list=dbGet(type+'-patients'),p=null;
+  for(var i=0;i<list.length;i++){if(list[i][type+'-id']===id){p=list[i];break;}}
+  if(!p) return;
+  resetForm(type);
+  document.getElementById(type+'-id').value=id;
+  for(var key in p){var el=document.getElementById(key);if(!el)continue;if(el.type==='checkbox')el.checked=p[key];else el.value=p[key]||'';}
+  ['ob-us1-imgs','ob-us2-imgs','ob-us3-imgs','gyn-us-imgs'].forEach(function(cid){
+    var c=document.getElementById(cid);
+    if(!c||!p[cid]) return;
+    p[cid].forEach(function(src){appendImg(src,c);});
+  });
+  openPatientForm(type);
+  document.getElementById('topbar-title').textContent=(p[type+'-lastname']||'')+' '+(p[type+'-firstname']||'');
+}
+
+function delPatient(type,id){
+  if(!confirm('Delete this patient file permanently?')) return;
+  dbSet(type+'-patients',dbGet(type+'-patients').filter(function(p){return p[type+'-id']!==id;}));
+  renderPatients(); updateDashboard(); toast('File deleted.');
+  goBack();
+}
+
+function renderPatients(){
+  var q=(document.getElementById('pt-search')?document.getElementById('pt-search').value:'').toLowerCase();
+  var filter=document.getElementById('pt-filter')?document.getElementById('pt-filter').value:'all';
+  var list=document.getElementById('patient-list');
+  if(!list) return;
+  var results=[];
+  if(filter!=='gyn'&&appMode!=='gyn'){
+    dbGet('ob-patients').forEach(function(p){
+      var txt=((p['ob-lastname']||'')+' '+(p['ob-firstname']||'')+' '+(p['ob-filenum']||'')).toLowerCase();
+      if(!q||txt.indexOf(q)>=0) results.push({p:p,t:'ob'});
+    });
+  }
+  if(filter!=='ob'&&appMode!=='ob'){
+    dbGet('gyn-patients').forEach(function(p){
+      var txt=((p['gyn-lastname']||'')+' '+(p['gyn-firstname']||'')+' '+(p['gyn-filenum']||'')).toLowerCase();
+      if(!q||txt.indexOf(q)>=0) results.push({p:p,t:'gyn'});
+    });
+  }
+  if(!results.length){
+    list.innerHTML='<div style="padding:40px 16px;text-align:center;color:var(--gray-400)">No patients found.<br><br><button onclick="showNewFileSheet()" style="background:var(--rose);color:white;border:none;padding:12px 24px;border-radius:12px;font-size:16px;font-weight:600">+ Create First File</button></div>';
+    return;
+  }
+  list.innerHTML=results.map(function(r){
+    var p=r.p,t=r.t;
+    var ln=p[t+'-lastname']||'',fn=p[t+'-firstname']||'';
+    var filenum=p[t+'-filenum']||t.toUpperCase();
+    var initials=(ln.charAt(0)+fn.charAt(0)).toUpperCase();
+    var detail=t==='ob'?(p['ob-ga']?'GA: '+p['ob-ga']:filenum):(p['gyn-complaint']||filenum);
+    var id=p[t+'-id'];
+    return '<div class="patient-item" onclick="loadPatient(\''+t+'\',\''+id+'\')">'
+      +'<div class="patient-avatar'+(t==='gyn'?' gyn':'')+'">'+initials+'</div>'
+      +'<div class="patient-info"><div class="patient-name">'+ln+' '+fn+'</div><div class="patient-detail">'+filenum+(detail&&detail!==filenum?' • '+detail:'')+'</div></div>'
+      +'<span class="patient-badge badge-'+t+'">'+t.toUpperCase()+'</span>'
+      +'<span class="chevron">›</span>'
+      +'</div>';
+  }).join('');
+}
+
+function saveAppt(){
+  var ln=document.getElementById('m-lastname').value;
+  var dt=document.getElementById('m-date').value;
+  if(!ln||!dt){alert('Please fill name and date.');return;}
+  var appt={id:''+Date.now(),lastname:ln,firstname:document.getElementById('m-firstname').value,date:dt,time:document.getElementById('m-time').value,type:document.getElementById('m-type').value,phone:document.getElementById('m-phone').value};
+  var list=dbGet('appointments'); list.push(appt); dbSet('appointments',list);
+  closeSheet('appt'); loadAppts(); updateDashboard(); toast('Appointment saved ✓');
+  ['m-lastname','m-firstname','m-phone'].forEach(function(id){document.getElementById(id).value='';});
+}
+
+function loadAppts(){
+  var dp=document.getElementById('appt-dp');
+  var date=dp?dp.value:new Date().toISOString().substr(0,10);
+  var all=dbGet('appointments');
+  var todays=all.filter(function(a){return a.date===date;}).sort(function(a,b){return a.time>b.time?1:-1;});
+  var body=document.getElementById('appt-list-body');
+  if(body){
+    body.innerHTML=!todays.length?'<div style="padding:16px;color:var(--gray-400);font-size:14px">No appointments on this date.</div>':
+      todays.map(function(a){return '<div class="appt-item"><div class="appt-time">'+a.time+'</div><div class="appt-info"><div class="appt-name">'+a.lastname+' '+a.firstname+'</div><div class="appt-type">'+a.type+'</div></div><button style="background:none;border:1px solid var(--gray-300);padding:6px 12px;border-radius:8px;font-size:12px;color:var(--gray-600)" onclick="delAppt(\''+a.id+'\')">✕</button></div>';}).join('');
+  }
+  var now=new Date(); now.setHours(0,0,0,0);
+  var next7=new Date(now.getTime()+7*24*60*60*1000);
+  var upcoming=all.filter(function(a){var d=new Date(a.date);return d>=now&&d<=next7;}).sort(function(a,b){return(a.date+a.time)>(b.date+b.time)?1:-1;});
+  var upEl=document.getElementById('appt-upcoming');
+  if(upEl){
+    upEl.innerHTML=!upcoming.length?'<div style="padding:16px;color:var(--gray-400);font-size:14px">No upcoming appointments.</div>':
+      upcoming.map(function(a){var d=new Date(a.date);return '<div class="appt-item"><div class="appt-time" style="font-size:11px;line-height:1.5">'+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'<br>'+a.time+'</div><div class="appt-info"><div class="appt-name">'+a.lastname+' '+a.firstname+'</div><div class="appt-type">'+a.type+'</div></div></div>';}).join('');
+  }
+}
+
+function delAppt(id){
+  dbSet('appointments',dbGet('appointments').filter(function(a){return a.id!==id;}));
+  loadAppts(); updateDashboard();
+}
+
+function addFU(type){
+  fuCount++;
+  var n=fuCount;
+  var c=document.getElementById(type+'-fu-list');
+  var div=document.createElement('div');
+  div.className='fu-card';
+  div.innerHTML='<div class="fu-card-header"><span class="fu-card-title">Visit #'+n+'</span><button class="fu-remove-btn" onclick="this.closest(\'.fu-card\').remove()">Remove</button></div>'
+    +'<div style="padding:0 0 8px">'
+    +'<div class="form-field"><label>Date</label><input type="date" id="fu-date-'+n+'"></div>'
+    +'<div class="form-field"><label>GA (if OB)</label><input id="fu-ga-'+n+'" placeholder="e.g. 28w0d"></div>'
+    +'<div class="form-field"><label>Weight (kg)</label><input type="number" id="fu-wt-'+n+'" step="0.1"></div>'
+    +'<div class="form-field"><label>BP (mmHg)</label><input id="fu-bp-'+n+'" placeholder="120/80"></div>'
+    +'<div class="form-field"><label>FHR / Fetal Movements</label><input id="fu-fhr-'+n+'"></div>'
+    +'<div class="form-field"><label>Fundal Height (cm)</label><input type="number" id="fu-fh-'+n+'"></div>'
+    +'<div class="form-field"><label>Lab Tests This Visit</label><textarea id="fu-labs-'+n+'" placeholder="CBC, glucose, urine..."></textarea></div>'
+    +'<div class="form-field"><label>Ultrasound Summary</label><textarea id="fu-us-'+n+'"></textarea></div>'
+    +'<div class="form-field"><label>Prescription and Plan</label><textarea id="fu-rx-'+n+'"></textarea></div>'
+    +'<div class="form-field"><label>Next Visit Date</label><input type="date" id="fu-next-'+n+'"></div>'
+    +'</div>';
+  c.appendChild(div);
+}
+
+function addImgs(input,cid){
+  var c=document.getElementById(cid);
+  Array.from(input.files).forEach(function(file){
+    var r=new FileReader();
+    r.onload=function(e){appendImg(e.target.result,c);};
+    r.readAsDataURL(file);
+  });
+}
+function appendImg(src,c){
+  var img=document.createElement('img');
+  img.src=src; img.className='img-thumb';
+  img.onclick=function(){window.open(this.src,'_blank');};
+  c.appendChild(img);
+}
+
+function updateDashboard(){
+  var ob=dbGet('ob-patients'),gyn=dbGet('gyn-patients'),appts=dbGet('appointments');
+  var today=new Date().toISOString().substr(0,10);
+  var tc=appts.filter(function(a){return a.date===today;}).length;
+  document.getElementById('s-total').textContent=ob.length+gyn.length;
+  document.getElementById('s-ob').textContent=ob.length;
+  document.getElementById('s-gyn').textContent=gyn.length;
+  document.getElementById('s-today').textContent=tc;
+  var ta=appts.filter(function(a){return a.date===today;});
+  document.getElementById('dash-appts').innerHTML=!ta.length?'<div style="padding:16px;color:var(--gray-400);font-size:14px">No appointments today.</div>':
+    ta.map(function(a){return '<div class="appt-item"><div class="appt-time">'+a.time+'</div><div class="appt-info"><div class="appt-name">'+a.lastname+' '+a.firstname+'</div><div class="appt-type">'+a.type+'</div></div></div>';}).join('');
+  var rec=[];
+  ob.slice(-3).forEach(function(p){rec.push({n:(p['ob-lastname']||'')+' '+(p['ob-firstname']||''),f:p['ob-filenum']||'OB',t:'ob'});});
+  gyn.slice(-3).forEach(function(p){rec.push({n:(p['gyn-lastname']||'')+' '+(p['gyn-firstname']||''),f:p['gyn-filenum']||'GYN',t:'gyn'});});
+  document.getElementById('dash-recent').innerHTML=!rec.length?'<div style="padding:16px;color:var(--gray-400);font-size:14px">No recent files.</div>':
+    rec.map(function(r){return '<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--gray-100)"><span style="font-size:11px;font-weight:700;background:var(--navy);color:white;padding:2px 8px;border-radius:4px">'+r.f+'</span><span style="font-size:14px;font-weight:600">'+r.n+'</span><span class="patient-badge badge-'+r.t+'" style="margin-left:auto">'+r.t.toUpperCase()+'</span></div>';}).join('');
+}
+
+function loadSettings(){
+  var s=dbGetObj('settings');
+  ['set-doctor','set-clinic','set-phone'].forEach(function(id){var el=document.getElementById(id);if(el&&s[id])el.value=s[id];});
+}
+function saveSettings(){
+  var s={};
+  ['set-doctor','set-clinic','set-phone'].forEach(function(id){var el=document.getElementById(id);if(el)s[id]=el.value;});
+  dbSet('settings',s); toast('Settings saved ✓');
+}
+
+function exportData(){
+  var data={exported:new Date().toISOString(),'ob-patients':dbGet('ob-patients'),'gyn-patients':dbGet('gyn-patients'),'appointments':dbGet('appointments'),'settings':dbGetObj('settings')};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download='GyneCare-Backup-'+new Date().toISOString().substr(0,10)+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('Exported! AirDrop this file to your laptop.');
+}
+function importData(input){
+  var file=input.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      if(data['ob-patients']) dbSet('ob-patients',data['ob-patients']);
+      if(data['gyn-patients']) dbSet('gyn-patients',data['gyn-patients']);
+      if(data['appointments']) dbSet('appointments',data['appointments']);
+      if(data['settings']) dbSet('settings',data['settings']);
+      updateDashboard(); renderPatients(); toast('Data imported successfully ✓');
+    }catch(e){alert('Invalid file.');}
+  };
+  r.readAsText(file);
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(function(){t.style.display='none';},3000);
+}
+
+setInterval(function(){
+  var obA=document.getElementById('page-ob-form').classList.contains('active');
+  var gynA=document.getElementById('page-gyn-form').classList.contains('active');
+  if(obA&&document.getElementById('ob-lastname').value) saveOB();
+  if(gynA&&document.getElementById('gyn-lastname').value) saveGYN();
+},60000);
+</script>
+</body>
+</html>
